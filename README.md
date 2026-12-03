@@ -27,8 +27,8 @@ state the standard, what failed, why it matters, and the evidence.
 | Part | Path | State |
 |---|---|---|
 | Agent Skill (prevention and review) | [`skills/anti-ai-slop/`](skills/anti-ai-slop/SKILL.md) | Format-validated. No measured improvement; loads rarely on its own |
-| Plugin command `/anti-ai-slop:check-citations` | [`commands/check-citations.md`](commands/check-citations.md) | Runs the citation checker on a file. Command wiring tested outside Claude Code; not run in a live session |
-| Plugin command `/anti-ai-slop:check-evidence` | [`commands/check-evidence.md`](commands/check-evidence.md) | Runs the evidence-record checker on a claims file. Same test status |
+| Plugin command `/anti-ai-slop:check-citations` | [`commands/check-citations.md`](commands/check-citations.md) | Runs the citation checker on a file. Run in a headless Claude Code session after a marketplace install (2026-12-03) |
+| Plugin command `/anti-ai-slop:check-evidence` | [`commands/check-evidence.md`](commands/check-evidence.md) | Runs the evidence-record checker on a claims file. Same live test |
 | Citation existence checker | [`tools/checks/citations.py`](tools/checks/citations.py) | DOIs, arXiv IDs and URLs against free public services. Existence only. Tested offline |
 | Evidence-record checker | [`tools/checks/evidence.py`](tools/checks/evidence.py) | A "verified" claim needs a command, exit code 0 and output found in a saved file. Does not judge wording. Tested |
 | Pattern knowledge base | [`knowledge-base/`](knowledge-base/PATTERNS.md) | 50 patterns, 13 false-positive controls, 15 categories ([coverage](knowledge-base/COVERAGE.md)). Schema-validated. Detection: none, except citation-existence checks |
@@ -43,13 +43,15 @@ There are no sub-agents and no hooks. Nothing in the project's earlier plans def
 Requires Python 3.10 or newer for the tools. The tools use only the standard library; the tests also need `pytest`.
 
 ```bash
-git clone https://github.com/amarjaleelbanbhan/anti-slop-toolkit.git
-claude plugin install ./anti-slop-toolkit
+claude plugin marketplace add amarjaleelbanbhan/anti-slop-toolkit
+claude plugin install anti-ai-slop@anti-slop-toolkit
 ```
 
-Plugin installation from a local path is untested here beyond `claude plugin validate .`. To use only the skill, copy
-`skills/anti-ai-slop/` to `~/.claude/skills/` or `<project>/.claude/skills/`. Details and other options:
-[docs/installation.md](docs/installation.md).
+Tested (2026-12-03): adding the marketplace from a local clone, installing the plugin, and running both commands and the
+skill in a headless Claude Code session. The `amarjaleelbanbhan/anti-slop-toolkit` form pulls the same files from GitHub.
+The plugin adds about 200 tokens to every session; the skill body (about 2,000 tokens) loads only when it is used.
+To use only the skill, copy `skills/anti-ai-slop/` to `~/.claude/skills/` or `<project>/.claude/skills/`. Details and
+other options: [docs/installation.md](docs/installation.md).
 
 ## Use
 
@@ -60,7 +62,10 @@ python tools/model/validate_prediction.py in.txt out.json   # does a detector ou
 ```
 
 Inside Claude Code, with the plugin installed, the same checkers run as `/anti-ai-slop:check-citations <file>` and
-`/anti-ai-slop:check-evidence <claims.json>`. Worked examples with real output: [docs/TUTORIAL.md](docs/TUTORIAL.md).
+`/anti-ai-slop:check-evidence <claims.json>`.
+
+The skill loads on its own only some of the time (at most 5 of 15 eval cases). To make sure it is applied, call it by
+name: `/anti-ai-slop:anti-ai-slop review this README intro: "..."`. Worked examples with real output: [docs/TUTORIAL.md](docs/TUTORIAL.md).
 
 ## Check the Toolkit itself
 

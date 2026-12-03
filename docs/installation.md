@@ -9,7 +9,7 @@ dependencies. The plugin adds two commands that run the Toolkit's checkers (`com
 |---|---|
 | `python tools/skill/validate_skill.py skills/anti-ai-slop` (rules from Anthropic's docs: name, description, portable frontmatter keys, length, link depth, no scripts) | PASS, 0 warnings |
 | `claude plugin validate .` (Claude Code 2.1.270, plugin manifest) | "Validation passed" (re-run 2026-12-01: passed) |
-| Loading the skill in a live Claude Code session | **Not tested** |
+| Loading the skill in a live Claude Code session | Invoked by name in `claude -p` on 2026-12-03 (it ran). Automatic loading is rare; see the evaluation report |
 | `claude plugin eval . --case "aas-*"` | **Not run**: the CLI was not logged in (`claude auth status`: `loggedIn: false`, checked again 2026-12-01). A different, agent-arm method was used for smoke tests; see `docs/EVALUATION-REPORT.md` |
 | claude.ai upload, Skills API, other agents | **Not tested** |
 
@@ -29,10 +29,19 @@ Copy-Item -Recurse anti-slop-toolkit\skills\anti-ai-slop $HOME\.claude\skills\
 Copy the folder to `<your-project>/.claude/skills/anti-ai-slop/` and commit it.
 
 ## Claude Code: as a plugin
-This repository is a plugin (`.claude-plugin/plugin.json`) with one skill and two commands. From a clone, run
-`claude plugin install <path-to-clone>`. Only `claude plugin validate .` was run here; installing and invoking the
-commands from a live session is untested. See Anthropic's plugin docs for marketplace installs. The commands call
-`python`, so Python 3.10 or newer must be on the PATH.
+This repository is a plugin (`.claude-plugin/plugin.json`) and a single-plugin marketplace
+(`.claude-plugin/marketplace.json`):
+
+```bash
+claude plugin marketplace add amarjaleelbanbhan/anti-slop-toolkit
+claude plugin install anti-ai-slop@anti-slop-toolkit
+```
+
+Tested on 2026-12-03 from a local clone (`claude plugin marketplace add <path>`, project scope, then install): the plugin
+loaded as version 0.3.3, and `/anti-ai-slop:check-evidence`, `/anti-ai-slop:check-citations` and
+`/anti-ai-slop:anti-ai-slop` all ran in `claude -p`. The GitHub form is the same files fetched from the repository. The
+commands call `python`, so Python 3.10 or newer must be on the PATH. If you installed an older `anti-ai-slop` plugin from
+the earlier combined repository, run `claude plugin uninstall anti-ai-slop@anti-ai-slop` first.
 
 ## claude.ai (unverified)
 Anthropic's docs say custom skills are uploaded as a zip in settings on paid plans with code execution enabled.

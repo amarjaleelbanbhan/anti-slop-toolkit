@@ -14,9 +14,12 @@ Versions: the plugin and the skill share one version (0.3.3 now). There is no re
 - `tests/test_boundary.py` fails if Toolkit code points at data platform paths.
 
 ### Added
+- `.claude-plugin/marketplace.json`: a single-plugin marketplace, so the plugin installs with `claude plugin marketplace add` and
+  `claude plugin install`. Verified from a local clone in a throwaway project; the two commands and the skill were run in
+  `claude -p` on 2026-12-03.
 - Plugin commands `/anti-ai-slop:check-citations` and `/anti-ai-slop:check-evidence`, which run the two checkers.
-  `tests/test_plugin_commands.py` runs the exact line each command contains. They have not been run in a live Claude
-  Code session.
+  `tests/test_plugin_commands.py` runs the exact line each command contains; both were also run in `claude -p`
+  after a marketplace install (2026-12-03).
 
 ### Fixed
 - `SECURITY.md` said the tools make no network calls. `tools/checks/citations.py` does (doi.org, Crossref, arXiv, and the
