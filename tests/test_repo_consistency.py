@@ -18,6 +18,14 @@ def test_plugin_version_matches_the_skill_it_ships():
         "the plugin's only content is the skill, so they share a version; bump .claude-plugin/plugin.json with SKILL.md")
 
 
+def test_marketplace_lists_exactly_the_plugin_in_this_repo():
+    base = ROOT / ".claude-plugin"
+    plugin = json.loads((base / "plugin.json").read_text(encoding="utf-8"))
+    market = json.loads((base / "marketplace.json").read_text(encoding="utf-8"))
+    assert [p["name"] for p in market["plugins"]] == [plugin["name"]]
+    assert all((ROOT / p["source"] / ".claude-plugin" / "plugin.json").is_file() for p in market["plugins"])
+
+
 def test_ci_actions_are_pinned_to_a_full_commit_sha():
     """A tag can be moved after the fact; a commit hash cannot. Each pin keeps a '# vX.Y.Z' comment for humans."""
     text = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")

@@ -1,0 +1,12 @@
+{
+  "name": "anti-slop-toolkit",
+  "owner": { "name": "Amar Jaleel Banbhan" },
+  "metadata": { "description": "Anti-AI-slop Agent Skill and deterministic checkers for judging whether work does its job." },
+  "plugins": [
+    {
+      "name": "anti-ai-slop",
+      "source": "./",
+      "description": "Anti-AI-slop Agent Skill plus citation and evidence checkers: guides agents to inspect, verify and honestly report work, and to review artifacts for evidence-backed quality failures without guessing AI authorship."
+    }
+  ]
+}
