@@ -1,0 +1,29 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install test dependency
+        run: python -m pip install pytest==8.3.4
+      - name: Tests
+        run: python -m pytest -q
+      - name: Skill format
+        run: python tools/skill/validate_skill.py skills/anti-ai-slop
+      - name: Knowledge base
+        run: |
+          python tools/kb/kb.py validate
+          python tools/kb/kb.py render --check
+      - name: Generated taxonomy is current
+        run: python tools/taxonomy/render_taxonomy.py --check
