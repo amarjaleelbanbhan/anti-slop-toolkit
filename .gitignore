@@ -1,0 +1,7 @@
+# Local tool state and scratch
+.ccm/
+__pycache__/
+*.pyc
+.pytest_cache/
+evals/results/
+.venv/
